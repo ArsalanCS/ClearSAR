@@ -5,6 +5,15 @@ imagery with a fine-tuned diffusion model — see the ground through clouds and 
 
 Final-year project · Department of Computer Science, FAST-NUCES.
 
+
+## Quick start (run.sh)
+
+```bash
+./run.sh https://xxxx.trycloudflare.com   # after starting the Colab notebook (cells 1-4)
+./run.sh                                  # reuse the URL saved in clearsar-app/.env
+./run.sh local                            # backend on this machine + frontend, no Colab
+```
+
 ## What's here
 
 | Path | What it is |
