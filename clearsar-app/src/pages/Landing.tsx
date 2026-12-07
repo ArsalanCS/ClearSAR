@@ -24,7 +24,10 @@ export default function Landing({ onNavigate }: Props) {
     <section className="page on landing-section" id="p-landing">
       {/* Landing nav */}
       <header className={`lnav${scrolled ? ' scrolled' : ''}`}>
-        <div className="lnav-brand"><img src="/logo.png" alt="ClearSAR — Radar to Reality" className="lnav-logo" /></div>
+        <a className="lnav-brand" href="#" aria-label="ClearSAR home">
+          <img src="/logo-icon.png" alt="" className="lnav-icon" />
+          <span className="lnav-word"><b>ClearSAR</b><small>Radar to Reality</small></span>
+        </a>
         <nav className="lnav-links">
           <a href="#capability">Capability</a>
           <a href="#use-cases">Use cases</a>

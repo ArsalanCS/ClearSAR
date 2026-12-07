@@ -1281,3 +1281,10 @@ tr.clickable { cursor: pointer; }
 .lnav-links a { font-size: 15px !important; }
 .landing { padding-top: 136px; }
 @media (max-width: 760px) { .lnav { padding: 14px 20px !important; } .lnav .lnav-logo { height: 48px; } .landing { padding-top: 120px; } }
+/* Landing logo: icon + live text (crisp at any size, centred with the links) */
+.lnav-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.lnav-icon { height: 46px; width: auto; display: block; }
+.lnav-word { display: flex; flex-direction: column; line-height: 1.05; }
+.lnav-word b { font-size: 25px; font-weight: 700; letter-spacing: -.01em; color: var(--navy); }
+.lnav-word small { font-size: 13px; font-weight: 500; color: var(--cyan); margin-top: 3px; }
+@media (max-width: 760px) { .lnav-icon { height: 36px; } .lnav-word b { font-size: 20px; } }
