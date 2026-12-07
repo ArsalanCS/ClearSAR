@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { PageId } from '../types'
 import RadarSVG from '../components/ui/RadarSVG'
 
@@ -6,10 +7,23 @@ interface Props {
 }
 
 export default function Landing({ onNavigate }: Props) {
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    // the page may scroll in the window or in a parent container
+    const onScroll = (e: Event) => {
+      const t = e.target as HTMLElement | Document
+      const y = t instanceof HTMLElement ? t.scrollTop : window.scrollY
+      setScrolled(y > 10)
+    }
+    document.addEventListener('scroll', onScroll, true)
+    return () => document.removeEventListener('scroll', onScroll, true)
+  }, [])
+
   return (
     <section className="page on landing-section" id="p-landing">
       {/* Landing nav */}
-      <header className="lnav">
+      <header className={`lnav${scrolled ? ' scrolled' : ''}`}>
         <div className="lnav-brand"><img src="/logo.png" alt="ClearSAR — Radar to Reality" className="lnav-logo" /></div>
         <nav className="lnav-links">
           <a href="#capability">Capability</a>
