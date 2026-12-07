@@ -28,10 +28,6 @@ export default function Landing({ onNavigate }: Props) {
       {/* Hero */}
       <div className="landing">
         <div className="landing-left">
-          <div className="tag">
-            <span className="pulse" />
-            Capability brief · 2026 · defense &amp; intelligence
-          </div>
           <h1>
             See the ground truth.{' '}
             <em>In any weather.<br/>Any time.</em>
