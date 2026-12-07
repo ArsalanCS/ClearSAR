@@ -33,9 +33,8 @@ export default function Landing({ onNavigate }: Props) {
             <em>In any weather.<br/>Any time.</em>
           </h1>
           <p>
-            ClearSAR translates raw Synthetic Aperture Radar into analysis-ready optical imagery
-            with automated scene description — so operators, analysts, and disaster teams
-            don&rsquo;t wait for clear skies to make decisions.
+            ClearSAR turns Synthetic Aperture Radar images into optical images and describes
+            the scene, so you don&rsquo;t have to wait for clear skies.
           </p>
           <div className="actions">
             <button className="btn primary" onClick={() => onNavigate('upload')}>
@@ -69,11 +68,6 @@ export default function Landing({ onNavigate }: Props) {
 
         <div className="landing-right">
           <RadarSVG />
-          <div className="radar-tags">
-            <div className="t" style={{ left: '32%', top: '30%' }}>AOI · water body</div>
-            <div className="t" style={{ right: '18%', top: '37%' }}>structure · concrete</div>
-            <div className="t" style={{ left: '30%', bottom: '30%' }}>vegetation dense</div>
-          </div>
         </div>
       </div>
 
@@ -81,29 +75,28 @@ export default function Landing({ onNavigate }: Props) {
       <section className="cap-strip" id="capability">
         <div className="cap-strip-inner">
           <div className="cs-head">
-            <div className="num">01 / CAPABILITY</div>
             <h2>All-weather. All-light. Any orbit.</h2>
           </div>
           <div className="cap-cards">
             <div className="cap">
               <div className="lbl hi">Translate</div>
               <h3>SAR → Optical</h3>
-              <p>A one-step regressor, distilled from a Schrödinger bridge on an adapted 16-channel SD-1.5 latent, turns radar backscatter into an optical estimate in a single deterministic pass.</p>
+              <p>Turns a radar image into an optical image in a single model pass.</p>
             </div>
             <div className="cap">
               <div className="lbl hi">Describe</div>
               <h3>Scene summaries</h3>
-              <p>Qwen2.5-VL reads the SAR, the translation and measured radar statistics, then writes a short summary with a confidence tag on every claim.</p>
+              <p>Writes a short summary of the scene, with a confidence level for each claim.</p>
             </div>
             <div className="cap">
               <div className="lbl hi">Measure</div>
               <h3>Quantified quality</h3>
-              <p>PSNR, SSIM, LPIPS, FID, SAM and CC on a held-out test set, broken down by season and terrain and compared with the bridge and earlier approaches.</p>
+              <p>PSNR, SSIM and LPIPS for every result, plus full evaluation on a test set.</p>
             </div>
             <div className="cap">
               <div className="lbl hi">Deploy</div>
               <h3>Reports</h3>
-              <p>React + FastAPI on a GPU backend. Drag and drop a scene, then download a PDF report with both images and the description — or integrate via REST.</p>
+              <p>Download a PDF report with both images and the description.</p>
             </div>
           </div>
         </div>
@@ -113,29 +106,24 @@ export default function Landing({ onNavigate }: Props) {
       <section className="cap-strip alt" id="use-cases">
         <div className="cap-strip-inner">
           <div className="cs-head">
-            <div className="num">02 / OPERATIONS</div>
             <h2>Designed for decisions that can&rsquo;t wait for clear skies.</h2>
           </div>
           <div className="uc-grid">
             <div className="uc">
-              <div className="uc-icon">⌾</div>
               <h4>Defense &amp; Intelligence</h4>
-              <p>Persistent surveillance through cloud, smoke, and night. Identify structures, vessels, and change events.</p>
+              <p>See through cloud, smoke and darkness.</p>
             </div>
             <div className="uc">
-              <div className="uc-icon">⌘</div>
               <h4>Disaster Response</h4>
-              <p>Map flood extent, earthquake damage, and landslide scars in the critical first hours.</p>
+              <p>Map floods and damage in the first hours.</p>
             </div>
             <div className="uc">
-              <div className="uc-icon">◉</div>
               <h4>Environmental Monitoring</h4>
-              <p>Deforestation, mangrove loss, glacier retreat — quantified over time.</p>
+              <p>Track deforestation and land change.</p>
             </div>
             <div className="uc">
-              <div className="uc-icon">⌗</div>
               <h4>Urban Planning</h4>
-              <p>Track unauthorized construction and infrastructure growth across sprawling cities.</p>
+              <p>Track construction and city growth.</p>
             </div>
           </div>
         </div>
@@ -145,39 +133,33 @@ export default function Landing({ onNavigate }: Props) {
       <section className="cap-strip" id="pipeline">
         <div className="cap-strip-inner">
           <div className="cs-head">
-            <div className="num">03 / PIPELINE</div>
             <h2>Five stages. One request.</h2>
           </div>
           <div className="pipe">
             <div className="pstep">
               <div className="pn">01</div>
               <h4>Ingest</h4>
-              <p>Upload single-band SAR (TIFF, PNG or JPEG) and validate it.</p>
-              <span className="mono">~1 s</span>
+              <p>Upload a SAR image (TIFF, PNG or JPEG).</p>
             </div>
             <div className="pstep">
               <div className="pn">02</div>
               <h4>Encode</h4>
-              <p>Resize to 256², encode into the adapted 16-channel VAE latent.</p>
-              <span className="mono">&lt;1 s</span>
+              <p>Encode the image for the model.</p>
             </div>
             <div className="pstep">
               <div className="pn">03</div>
               <h4>Translate</h4>
-              <p>One deterministic UNet pass predicts the optical latent, guided by season and terrain text.</p>
-              <span className="mono">&lt;1 s</span>
+              <p>Predict the optical image.</p>
             </div>
             <div className="pstep">
               <div className="pn">04</div>
               <h4>Decode</h4>
-              <p>The fine-tuned 16-channel VAE decoder reconstructs the optical RGB image.</p>
-              <span className="mono">&lt;1 s</span>
+              <p>Rebuild the full-colour image.</p>
             </div>
             <div className="pstep">
               <div className="pn">05</div>
               <h4>Describe</h4>
-              <p>Qwen2.5-VL writes a confidence-tagged summary; the PDF report is ready.</p>
-              <span className="mono">~8 s</span>
+              <p>Write the scene summary and report.</p>
             </div>
           </div>
         </div>
@@ -187,7 +169,6 @@ export default function Landing({ onNavigate }: Props) {
       <section className="cap-strip alt" id="metrics">
         <div className="cap-strip-inner">
           <div className="cs-head">
-            <div className="num">04 / PERFORMANCE</div>
             <h2>Measured against the state of the art.</h2>
           </div>
           <div className="perf-grid">
@@ -212,9 +193,6 @@ export default function Landing({ onNavigate }: Props) {
               <div className="pd">vs 0.768 bridge · <b style={{ color: 'var(--warn)' }}>+0.056</b></div>
             </div>
           </div>
-          <p className="perf-note">
-            Regressor v3 and the 15-step bridge on the same held-out test set at 256 px. The regressor is more faithful per pixel and in colour; the bridge keeps finer texture (LPIPS, FID). Full breakdown on the Evaluation page.
-          </p>
         </div>
       </section>
 
@@ -222,11 +200,9 @@ export default function Landing({ onNavigate }: Props) {
       <section className="cap-strip" id="team">
         <div className="cap-strip-inner cta-wrap">
           <div className="cta-section">
-            <div className="num">05 / ENGAGE</div>
             <h2>Ready when you need ground truth.</h2>
             <p>
-              Upload your first SAR scene and get an optical translation, a scene
-              summary and a downloadable PDF report in about 10 seconds.
+              Upload a SAR scene to get started.
             </p>
             <div className="actions">
               <button className="btn primary" onClick={() => onNavigate('upload')}>
@@ -236,7 +212,7 @@ export default function Landing({ onNavigate }: Props) {
             </div>
           </div>
           <div className="team-card">
-            <div className="lbl hi">FYP TEAM · 2026</div>
+            <div className="lbl hi">Team</div>
             <div className="tm">
               <div className="tm-av">AH</div>
               <div><b>Arsalan Hassan</b><small>22F-3050 · ML &amp; Backend</small></div>
