@@ -1279,5 +1279,5 @@ tr.clickable { cursor: pointer; }
 }
 .lnav .lnav-logo { height: 64px; }
 .lnav-links a { font-size: 15px !important; }
-@media (max-width: 760px) { .lnav { padding: 14px 20px !important; } .lnav .lnav-logo { height: 48px; } .landing { padding-top: 120px; } }
 .landing { padding-top: 136px; }
+@media (max-width: 760px) { .lnav { padding: 14px 20px !important; } .lnav .lnav-logo { height: 48px; } .landing { padding-top: 120px; } }
