@@ -1,0 +1,167 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.11.15, pytest-9.2.0, pluggy-1.7.0 -- /private/tmp/cs/bin/python3.11
+cachedir: .pytest_cache
+rootdir: /Users/applel/ClearSAR/backend
+plugins: cov-7.1.0, platformdirs-4.14.9, anyio-4.16.0
+collecting ... collected 134 items
+
+tests/test_api.py::test_uc02_rejects_bad_files PASSED                    [  0%]
+tests/test_api.py::test_upload_translate_describe_view PASSED            [  1%]
+tests/test_api.py::test_uc03_retries_then_succeeds PASSED                [  2%]
+tests/test_api.py::test_auth PASSED                                      [  2%]
+tests/test_api.py::test_uc07_monitor PASSED                              [  3%]
+tests/test_api.py::test_uc09_and_uc08 PASSED                             [  4%]
+tests/test_api.py::test_metrics_sanity PASSED                            [  5%]
+tests/unit/test_datasets.py::test_role_detection[x/sar/a.png-sar] PASSED [  5%]
+tests/unit/test_datasets.py::test_role_detection[x/S1/a.png-sar] PASSED  [  6%]
+tests/unit/test_datasets.py::test_role_detection[vv/a.png-sar] PASSED    [  7%]
+tests/unit/test_datasets.py::test_role_detection[x/optical/a.png-optical] PASSED [  8%]
+tests/unit/test_datasets.py::test_role_detection[opt/a.png-optical] PASSED [  8%]
+tests/unit/test_datasets.py::test_role_detection[s2/a.png-optical] PASSED [  9%]
+tests/unit/test_datasets.py::test_role_detection[rgb/a.png-optical] PASSED [ 10%]
+tests/unit/test_datasets.py::test_role_detection[ROIs1158_spring_s1_1_p30.png-sar] PASSED [ 11%]
+tests/unit/test_datasets.py::test_role_detection[ROIs1158_spring_s2_1_p30.png-optical] PASSED [ 11%]
+tests/unit/test_datasets.py::test_role_detection[misc/a.png-None] PASSED [ 12%]
+tests/unit/test_datasets.py::test_role_detection[s12/a_s3_1.png-None] PASSED [ 13%]
+tests/unit/test_datasets.py::test_sen12ms_names_pair_to_same_key PASSED  [ 14%]
+tests/unit/test_datasets.py::test_key_sanitises_unsafe_characters PASSED [ 14%]
+tests/unit/test_datasets.py::test_validate_rejects_non_zip PASSED        [ 15%]
+tests/unit/test_datasets.py::test_validate_rejects_zip_without_images PASSED [ 16%]
+tests/unit/test_datasets.py::test_validate_accepts_image_zip PASSED      [ 17%]
+tests/unit/test_datasets.py::test_ingest_pairs_skips_and_reports PASSED  [ 17%]
+tests/unit/test_datasets.py::test_ingest_without_pairs_is_invalid PASSED [ 18%]
+tests/unit/test_describe.py::test_claims_split_and_confidence PASSED     [ 19%]
+tests/unit/test_describe.py::test_claims_untagged_and_punctuation PASSED [ 20%]
+tests/unit/test_describe.py::test_parse_sections_with_markdown_labels PASSED [ 20%]
+tests/unit/test_describe.py::test_parse_sections_unlabelled_text PASSED  [ 21%]
+tests/unit/test_describe.py::test_confidence_summary_counts PASSED       [ 22%]
+tests/unit/test_describe.py::test_direction_words[0-horizontal] PASSED   [ 23%]
+tests/unit/test_describe.py::test_direction_words[179-horizontal] PASSED [ 23%]
+tests/unit/test_describe.py::test_direction_words[90-vertical] PASSED    [ 24%]
+tests/unit/test_describe.py::test_direction_words[45-top-left] PASSED    [ 25%]
+tests/unit/test_describe.py::test_direction_words[135-top-right] PASSED  [ 26%]
+tests/unit/test_describe.py::test_direction_words[270-vertical] PASSED   [ 26%]
+tests/unit/test_describe.py::test_seed_is_stable PASSED                  [ 27%]
+tests/unit/test_hardening.py::test_deactivated_user_token_rejected PASSED [ 28%]
+tests/unit/test_hardening.py::test_active_user_token_accepted PASSED     [ 29%]
+tests/unit/test_hardening.py::test_missing_or_wrong_scheme[None] PASSED  [ 29%]
+tests/unit/test_hardening.py::test_missing_or_wrong_scheme[] PASSED      [ 30%]
+tests/unit/test_hardening.py::test_missing_or_wrong_scheme[Basic abc] PASSED [ 31%]
+tests/unit/test_hardening.py::test_missing_or_wrong_scheme[Token abc] PASSED [ 32%]
+tests/unit/test_hardening.py::test_missing_or_wrong_scheme[Bearer] PASSED [ 32%]
+tests/unit/test_hardening.py::test_bearer_scheme_case_insensitive PASSED [ 33%]
+tests/unit/test_hardening.py::test_require_user_401_with_challenge PASSED [ 34%]
+tests/unit/test_hardening.py::test_require_admin_403_for_analyst PASSED  [ 35%]
+tests/unit/test_hardening.py::test_require_admin_allows_admin PASSED     [ 35%]
+tests/unit/test_hardening.py::test_salt_length PASSED                    [ 36%]
+tests/unit/test_hardening.py::test_secret_key_generated_and_persisted PASSED [ 37%]
+tests/unit/test_hardening.py::test_secret_key_from_settings PASSED       [ 38%]
+tests/unit/test_hardening.py::test_token_without_exp_rejected PASSED     [ 38%]
+tests/unit/test_hardening.py::test_ssim_matches_reference PASSED         [ 39%]
+tests/unit/test_hardening.py::test_psnr_one_level_error PASSED           [ 40%]
+tests/unit/test_hardening.py::test_metrics_use_bicubic_resize PASSED     [ 41%]
+tests/unit/test_hardening.py::test_zip_bomb_limit_boundary PASSED        [ 41%]
+tests/unit/test_hardening.py::test_zip_error_messages PASSED             [ 42%]
+tests/unit/test_hardening.py::test_evaluation_exact_statistics PASSED    [ 43%]
+tests/unit/test_hardening.py::test_evaluation_single_sample_std_zero PASSED [ 44%]
+tests/unit/test_hardening.py::test_evaluation_subsamples_when_n_smaller PASSED [ 44%]
+tests/unit/test_hardening.py::test_evaluation_progress_reporting PASSED  [ 45%]
+tests/unit/test_hardening.py::test_evaluation_failure_message PASSED     [ 46%]
+tests/unit/test_hardening.py::test_retry_messages_backoff_and_args PASSED [ 47%]
+tests/unit/test_hardening.py::test_retry_backoff_capped PASSED           [ 47%]
+tests/unit/test_hardening.py::test_single_attempt_setting PASSED         [ 48%]
+tests/unit/test_hardening.py::test_timeout_message PASSED                [ 49%]
+tests/unit/test_hardening.py::test_model_metrics_from_card PASSED        [ 50%]
+tests/unit/test_hardening2.py::test_create_stores_inputs_and_completes PASSED [ 50%]
+tests/unit/test_hardening2.py::test_description_saved_with_all_fields PASSED [ 51%]
+tests/unit/test_hardening2.py::test_description_failure_recorded PASSED  [ 52%]
+tests/unit/test_hardening2.py::test_translation_failure_fails_job_and_drops_pending_description PASSED [ 52%]
+tests/unit/test_hardening2.py::test_unreadable_upload_rejected_message PASSED [ 53%]
+tests/unit/test_hardening2.py::test_describe_off_creates_no_description PASSED [ 54%]
+tests/unit/test_hardening2.py::test_redescribe_keeps_history PASSED      [ 55%]
+tests/unit/test_hardening2.py::test_list_newest_first_completed_only PASSED [ 55%]
+tests/unit/test_hardening2.py::test_get_unknown_job PASSED               [ 56%]
+tests/unit/test_hardening2.py::test_ingest_report_and_storage PASSED     [ 57%]
+tests/unit/test_hardening2.py::test_ingest_pair_limit PASSED             [ 58%]
+tests/unit/test_hardening2.py::test_ingest_unreadable_reason PASSED      [ 58%]
+tests/unit/test_hardening2.py::test_ingest_bad_archive PASSED            [ 59%]
+tests/unit/test_hardening2.py::test_reingest_into_existing_folders_and_delete PASSED [ 60%]
+tests/unit/test_hardening2.py::test_ingest_async_runs_in_daemon_thread PASSED [ 61%]
+tests/unit/test_hardening2.py::test_key_length_limit PASSED              [ 61%]
+tests/unit/test_hardening2.py::test_token_expires_exactly_at_exp PASSED  [ 62%]
+tests/unit/test_hardening2.py::test_b64_has_no_padding PASSED            [ 63%]
+tests/unit/test_hardening3.py::test_fail_pending_desc_only_touches_own_pending_rows PASSED [ 64%]
+tests/unit/test_hardening3.py::test_job_marked_running_before_translation PASSED [ 64%]
+tests/unit/test_hardening3.py::test_roleless_file_first_does_not_stop_ingest PASSED [ 65%]
+tests/unit/test_hardening3.py::test_grayscale_optical_stored_as_rgb PASSED [ 66%]
+tests/unit/test_hardening3.py::test_perfect_reconstruction_has_no_mean_psnr PASSED [ 67%]
+tests/unit/test_hardening3.py::test_two_scene_ssim_std_and_rounding PASSED [ 67%]
+tests/unit/test_hardening3.py::test_evaluation_start_uses_daemon_thread PASSED [ 68%]
+tests/unit/test_jobs_eval.py::test_retry_succeeds_first_try PASSED       [ 69%]
+tests/unit/test_jobs_eval.py::test_retry_recovers_after_failures PASSED  [ 70%]
+tests/unit/test_jobs_eval.py::test_retry_gives_up_after_max_attempts PASSED [ 70%]
+tests/unit/test_jobs_eval.py::test_retry_on_timeout PASSED               [ 71%]
+tests/unit/test_jobs_eval.py::test_evaluation_scores_dataset PASSED      [ 72%]
+tests/unit/test_jobs_eval.py::test_evaluation_subsample_is_reproducible PASSED [ 73%]
+tests/unit/test_jobs_eval.py::test_evaluation_empty_dataset_fails PASSED [ 73%]
+tests/unit/test_jobs_eval.py::test_describe_mode_resolution[auto-local-vlm] PASSED [ 74%]
+tests/unit/test_jobs_eval.py::test_describe_mode_resolution[auto-mock-facts] PASSED [ 75%]
+tests/unit/test_jobs_eval.py::test_describe_mode_resolution[AUTO-Local-vlm] PASSED [ 76%]
+tests/unit/test_jobs_eval.py::test_describe_mode_resolution[facts-local-facts] PASSED [ 76%]
+tests/unit/test_jobs_eval.py::test_describe_mode_resolution[off-mock-off] PASSED [ 77%]
+tests/unit/test_jobs_eval.py::test_describe_mode_resolution[vlm-mock-vlm] PASSED [ 78%]
+tests/unit/test_jobs_eval.py::test_cors_origin_parsing PASSED            [ 79%]
+tests/unit/test_jobs_eval.py::test_percentile[vals0-0.5-None] PASSED     [ 79%]
+tests/unit/test_jobs_eval.py::test_percentile[vals1-0.95-5] PASSED       [ 80%]
+tests/unit/test_jobs_eval.py::test_percentile[vals2-0-1] PASSED          [ 81%]
+tests/unit/test_jobs_eval.py::test_percentile[vals3-0.5-3] PASSED        [ 82%]
+tests/unit/test_jobs_eval.py::test_percentile[vals4-1-5] PASSED          [ 82%]
+tests/unit/test_jobs_eval.py::test_mock_translate_shape PASSED           [ 83%]
+tests/unit/test_metrics.py::test_psnr_identical_is_infinite PASSED       [ 84%]
+tests/unit/test_metrics.py::test_psnr_known_value PASSED                 [ 85%]
+tests/unit/test_metrics.py::test_psnr_decreases_with_error PASSED        [ 85%]
+tests/unit/test_metrics.py::test_ssim_identical_is_one PASSED            [ 86%]
+tests/unit/test_metrics.py::test_ssim_symmetric_and_bounded PASSED       [ 87%]
+tests/unit/test_metrics.py::test_ssim_penalises_structure_loss PASSED    [ 88%]
+tests/unit/test_metrics.py::test_metrics_resize_inputs PASSED            [ 88%]
+tests/unit/test_security_auth.py::test_hash_is_salted_and_not_plaintext PASSED [ 89%]
+tests/unit/test_security_auth.py::test_verify_correct_password PASSED    [ 90%]
+tests/unit/test_security_auth.py::test_verify_wrong_password PASSED      [ 91%]
+tests/unit/test_security_auth.py::test_verify_malformed_hash[] PASSED    [ 91%]
+tests/unit/test_security_auth.py::test_verify_malformed_hash[garbage] PASSED [ 92%]
+tests/unit/test_security_auth.py::test_verify_malformed_hash[md5$1$salt$abc] PASSED [ 93%]
+tests/unit/test_security_auth.py::test_verify_malformed_hash[pbkdf2_sha256$1$salt] PASSED [ 94%]
+tests/unit/test_security_auth.py::test_token_roundtrip PASSED            [ 94%]
+tests/unit/test_security_auth.py::test_token_tampered_payload_rejected PASSED [ 95%]
+tests/unit/test_security_auth.py::test_token_expired_rejected PASSED     [ 96%]
+tests/unit/test_security_auth.py::test_token_garbage_rejected[] PASSED   [ 97%]
+tests/unit/test_security_auth.py::test_token_garbage_rejected[abc] PASSED [ 97%]
+tests/unit/test_security_auth.py::test_token_garbage_rejected[a.b.c] PASSED [ 98%]
+tests/unit/test_security_auth.py::test_token_garbage_rejected[!!!.???] PASSED [ 99%]
+tests/unit/test_security_auth.py::test_token_ttl_from_settings PASSED    [100%]
+
+---- generated xml file: /Users/applel/ClearSAR/docs/testing/raw/junit.xml -----
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.11.15-final-0 _______________
+
+Name                    Stmts   Miss  Cover
+-------------------------------------------
+app/__init__.py             0      0   100%
+app/admin.py              223     34    85%
+app/auth.py                94      0   100%
+app/config.py              44      0   100%
+app/datasets.py           115      0   100%
+app/db.py                  66      2    97%
+app/evaluation.py          46      0   100%
+app/inference.py           48     13    73%
+app/jobs.py               158      1    99%
+app/main.py                93     16    83%
+app/metrics.py             22      0   100%
+app/models.py             124      0   100%
+app/schemas.py             99      0   100%
+app/security.py            17      0   100%
+model/sar_describe.py     255     75    71%
+-------------------------------------------
+TOTAL                    1404    141    90%
+Coverage JSON written to file ../docs/testing/raw/coverage.json
+============================= 134 passed in 5.75s ==============================

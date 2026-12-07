@@ -6,3 +6,7 @@ storage/
 venv/
 *.egg-info/
 .pytest_cache/
+mutants/
+.coverage
+htmlcov/
+.mutmut-cache

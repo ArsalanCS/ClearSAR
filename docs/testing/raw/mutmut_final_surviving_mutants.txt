@@ -1,0 +1,32 @@
+app.auth.x__secret__mutmut_8|- f = Path(st.storage_dir) / ".secret_key"~+ f = Path(st.storage_dir) / ".SECRET_KEY"
+app.auth.x__secret__mutmut_21|- _key = f.read_text().strip().encode()~+ _key = None
+app.auth.x__b64__mutmut_4|- return base64.urlsafe_b64encode(b).rstrip(b"=").decode()~+ return base64.urlsafe_b64encode(b).rstrip(b"XX=XX").decode()
+app.auth.x__out__mutmut_3|- return UserOut(id=u.id, email=u.email, full_name=u.full_name, role=u.role.value)~+ return UserOut(id=u.id, email=u.email, full_name=None, role=u.role.value)
+app.auth.x__out__mutmut_7|- return UserOut(id=u.id, email=u.email, full_name=u.full_name, role=u.role.value)~+ return UserOut(id=u.id, email=u.email, role=u.role.value)
+app.metrics.x_psnr__mutmut_1|- def psnr(pred: Image.Image, target: Image.Image, size: int = 256) -> float:~+ def psnr(pred: Image.Image, target: Image.Image, size: int = 257) -> float:
+app.metrics.x_psnr__mutmut_15|- return float("inf") if mse == 0 else float(10 * np.log10(255.0 ** 2 / mse))~+ return float("inf") if (mse == 0) and False else float(10 * np.log10(255.0 ** 2 / mse))
+app.metrics.x_psnr__mutmut_19|- return float("inf") if mse == 0 else float(10 * np.log10(255.0 ** 2 / mse))~+ return float("INF") if mse == 0 else float(10 * np.log10(255.0 ** 2 / mse))
+app.metrics.x_ssim__mutmut_1|- def ssim(pred: Image.Image, target: Image.Image, size: int = 256) -> float:~+ def ssim(pred: Image.Image, target: Image.Image, size: int = 257) -> float:
+app.evaluation.x__run__mutmut_143|- psnr_std=round(statistics.pstdev(ps), 4) if len(ps) > 1 else 0.0,~+ psnr_std=round(statistics.pstdev(ps), 4) if len(ps) >= 1 else 0.0,
+app.evaluation.x__run__mutmut_183|- completed_at=datetime.now(timezone.utc), elapsed_s=round(time.time() - t0, 2))~+ completed_at=datetime.now(None), elapsed_s=round(time.time() - t0, 2))
+app.evaluation.x__run__mutmut_185|- completed_at=datetime.now(timezone.utc), elapsed_s=round(time.time() - t0, 2))~+ completed_at=datetime.now(timezone.utc), elapsed_s=round(time.time() - t0, None))
+app.evaluation.x__run__mutmut_186|- completed_at=datetime.now(timezone.utc), elapsed_s=round(time.time() - t0, 2))~+ completed_at=datetime.now(timezone.utc), elapsed_s=round(2))
+app.evaluation.x__run__mutmut_188|- completed_at=datetime.now(timezone.utc), elapsed_s=round(time.time() - t0, 2))~+ completed_at=datetime.now(timezone.utc), elapsed_s=round(time.time() + t0, 2))
+app.security.x_hash_password__mutmut_14|- dk = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), _ITER)~+ dk = hashlib.pbkdf2_hmac("SHA256", password.encode(), salt.encode(), _ITER)
+app.security.x_verify_password__mutmut_19|- dk = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), int(iters))~+ dk = hashlib.pbkdf2_hmac("SHA256", password.encode(), salt.encode(), int(iters))
+app.datasets.x_pairs__mutmut_8|- for sar in sorted((root / "sar").glob("*.png")):~+ for sar in sorted((root / "SAR").glob("*.png")):
+app.datasets.x__ingest__mutmut_16|- (root / "optical").mkdir(parents=True, exist_ok=True)~+ (root / "optical").mkdir(parents=True, )
+app.datasets.x__ingest__mutmut_21|- (root / "optical").mkdir(parents=True, exist_ok=True)~+ (root / "optical").mkdir(parents=True, exist_ok=False)
+app.datasets.x__ingest__mutmut_43|- n_skipped += 1~+ n_skipped = 1
+app.datasets.x__ingest__mutmut_58|- n_skipped += 1~+ n_skipped = 1
+app.datasets.x__ingest__mutmut_152|- zip_path.unlink(missing_ok=True)~+ zip_path.unlink(missing_ok=None)
+app.jobs.xǁJobStoreǁcreate__mutmut_4|- terrain: str = "temperate", purpose: str = "general",~+ terrain: str = "TEMPERATE", purpose: str = "general",
+app.jobs.xǁJobStoreǁ_run__mutmut_13|- started_at=datetime.now(timezone.utc))~+ started_at=datetime.now(None))
+app.jobs.xǁJobStoreǁ_run__mutmut_23|- self._set(job_id, stage=Stage.encode, progress=20)~+ self._set(job_id, stage=Stage.encode, progress=21)
+app.jobs.xǁJobStoreǁ_run__mutmut_28|- self._set(job_id, stage=Stage.denoise, progress=40)~+ self._set(job_id, progress=40)
+app.jobs.xǁJobStoreǁ_run__mutmut_46|- self._set(job_id, stage=Stage.decode, progress=92)~+ self._set(job_id, progress=92)
+app.jobs.xǁJobStoreǁ_run__mutmut_71|- elapsed_s=round(time.time() - t0, 2),~+ elapsed_s=round(2),
+app.jobs.xǁJobStoreǁ_translate_with_retry__mutmut_8|- last: Exception | None = None~+ last: Exception | None = ""
+app.jobs.xǁJobStoreǁ_fail_pending_desc__mutmut_1|- ).delete(synchronize_session=False)~+ ).delete(synchronize_session=None)
+app.jobs.xǁJobStoreǁ_describe__mutmut_54|- elapsed_s=round(time.time() - t0, 2),~+ elapsed_s=round(2),
+app.jobs.xǁJobStoreǁredescribe__mutmut_15|- s.add(SceneDescription(job_id=job_id, purpose=purpose, status=DescriptionStatus.pending))~+ s.add(SceneDescription(job_id=job_id, purpose=purpose, ))

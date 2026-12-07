@@ -4,7 +4,6 @@ Auth module (FR 3.2.8): admin login and admin-only routes.
 Tokens are HMAC-SHA256 signed (stdlib only): base64url(payload).base64url(signature),
 sent as `Authorization: Bearer <token>`.
 """
-from __future__ import annotations
 
 import base64
 import hashlib

@@ -5,28 +5,15 @@ End-to-end API tests for every SRS use case, in mock inference mode (no GPU need
 Set TEST_DATABASE_URL=postgresql+psycopg://... to run against PostgreSQL instead of SQLite.
 """
 import io
-import os
-import sys
-import tempfile
 import time
 import zipfile
-from pathlib import Path
 
 import pytest
 
-_tmp = tempfile.mkdtemp(prefix="clearsar-test-")
-os.environ.update({
-    "INFERENCE_MODE": "mock", "DESCRIBE_MODE": "facts", "STORAGE_DIR": _tmp,
-    "DATABASE_URL": os.environ.get("TEST_DATABASE_URL", f"sqlite:///{_tmp}/test.db"),
-    "ADMIN_EMAIL": "admin@clearsar.test", "ADMIN_PASSWORD": "S3cure-pass!",
-    "TRANSLATE_MAX_ATTEMPTS": "3", "IMG_SIZE": "64",
-})
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fastapi.testclient import TestClient
+from PIL import Image
 
-from fastapi.testclient import TestClient  # noqa: E402
-from PIL import Image  # noqa: E402
-
-from app.main import app  # noqa: E402
+from app.main import app
 
 
 @pytest.fixture(scope="module")
@@ -60,6 +47,7 @@ def _wait(fn, done, timeout=30):
 
 # ---------------------------------------------------------------- UC-01 / UC-02
 def test_uc02_rejects_bad_files(client):
+    """IT-01 | UC-02 Validate File: unsupported, empty and corrupt uploads are rejected | HTTP 415 / 400 / 400"""
     assert client.post("/api/translate", files={"file": ("a.exe", b"xx")}).status_code == 415
     assert client.post("/api/translate", files={"file": ("a.png", b"")}).status_code == 400
     assert client.post("/api/translate", files={"file": ("a.png", b"not an image")}).status_code == 400
@@ -67,6 +55,7 @@ def test_uc02_rejects_bad_files(client):
 
 # ------------------------------------------------- UC-01, 03, 04, 05, 06 (+ database)
 def test_upload_translate_describe_view(client):
+    """IT-02 | UC-01/03/04/05/06 Upload, translate, describe and view results | Job completes; result, images, metrics and description returned"""
     r = client.post("/api/translate", files={"file": ("scene.png", _png())},
                     data={"season": "winter", "terrain": "arctic", "purpose": "flood"})
     assert r.status_code == 202
@@ -95,6 +84,7 @@ def test_upload_translate_describe_view(client):
 
 # ---------------------------------------------------------------- UC-03 retry
 def test_uc03_retries_then_succeeds(client, monkeypatch):
+    """IT-03 | UC-03 Translation retried after a model failure | Job completes on attempt 2"""
     from app import jobs
     calls = {"n": 0}
     real = jobs.translate
@@ -114,6 +104,7 @@ def test_uc03_retries_then_succeeds(client, monkeypatch):
 
 # ---------------------------------------------------------------- FR 3.2.8 auth
 def test_auth(client, admin):
+    """IT-04 | FR 3.2.8 Admin login and route protection | Wrong password 401; forged token 401; admin token accepted"""
     assert client.post("/api/auth/login", json={"email": "admin@clearsar.test", "password": "nope"}).status_code == 401
     assert client.get("/api/auth/me", headers=admin).json()["role"] == "admin"
     assert client.get("/api/admin/stats").status_code == 401
@@ -122,6 +113,7 @@ def test_auth(client, admin):
 
 # ---------------------------------------------------------------- UC-07
 def test_uc07_monitor(client, admin):
+    """IT-05 | UC-07 Monitor Performance dashboard data | Job counts, success rate, timings, 14-day history, DB status"""
     s = client.get("/api/admin/stats", headers=admin).json()
     assert s["jobs"]["completed"] >= 2 and s["jobs"]["success_rate"] is not None
     assert s["processing_s"]["avg"] is not None and len(s["daily"]) == 14
@@ -142,6 +134,7 @@ def _dataset_zip(n=4) -> bytes:
 
 
 def test_uc09_and_uc08(client, admin):
+    """IT-06 | UC-09 Manage Dataset + UC-08 Evaluate Model | 4 pairs stored, 2 skipped; evaluation of 3 scenes completes with PSNR/SSIM"""
     assert client.post("/api/admin/datasets", headers=admin, data={"name": "x"},
                        files={"file": ("x.txt", b"hi")}).status_code == 415
     r = client.post("/api/admin/datasets", headers=admin, data={"name": "SEN12MS test", "source": "SEN12MS"},
@@ -175,6 +168,7 @@ def test_uc09_and_uc08(client, admin):
 
 
 def test_metrics_sanity():
+    """IT-07 | PSNR/SSIM sanity on identical and different images | PSNR inf, SSIM 1 for identical; SSIM < 0.5 for different"""
     from app.metrics import psnr, ssim
     a = Image.new("RGB", (32, 32), (100, 150, 200))
     assert psnr(a, a, 32) == float("inf") and abs(ssim(a, a, 32) - 1) < 1e-9
