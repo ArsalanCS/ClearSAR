@@ -9,6 +9,9 @@ const PAGE_META: Record<PageId, { section: string; name: string }> = {
   dashboard:  { section: 'Workspace', name: 'Library' },
   admin:      { section: 'Research',  name: 'Model evaluation' },
   docs:       { section: 'Research',  name: 'Docs & reports' },
+  login:      { section: 'Admin',     name: 'Sign in' },
+  monitor:    { section: 'Admin',     name: 'System monitor' },
+  datasets:   { section: 'Admin',     name: 'Datasets' },
 }
 
 interface Props {

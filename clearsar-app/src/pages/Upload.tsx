@@ -15,19 +15,41 @@ export default function Upload({ onNavigate, onJobCreated }: Props) {
   const [terrain, setTerrain] = useState<Terrain>('temperate')
   const [purpose, setPurpose] = useState<Purpose>('general')
   const inputRef = useRef<HTMLInputElement>(null)
+  const abortRef = useRef<AbortController | null>(null)
 
   const submit = useCallback(async (file: File) => {
+    // UC-02 client-side pre-check (the server validates again)
+    const ext = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase() : ''
+    if (!['tif', 'tiff', 'png', 'jpg', 'jpeg'].includes(ext)) {
+      setError(`Unsupported file type .${ext || '?'} (use GeoTIFF, PNG or JPEG)`)
+      return
+    }
+    if (file.size > 50 * 1024 * 1024) { setError('File exceeds the 50 MB limit'); return }
+
+    const ctrl = new AbortController()
+    abortRef.current = ctrl
     setBusy(true)
     setError(null)
     try {
-      const { job_id } = await uploadScene(file, season, terrain, purpose)
+      const { job_id } = await uploadScene(file, season, terrain, purpose, ctrl.signal)
       onJobCreated(job_id)
       onNavigate('processing')
     } catch (e) {
+      if (ctrl.signal.aborted) return
       setError(e instanceof Error ? e.message : 'Upload failed')
       setBusy(false)
+    } finally {
+      abortRef.current = null
     }
   }, [onJobCreated, onNavigate, season, terrain, purpose])
+
+  // UC-01 alternative flow A1: user cancels upload -> back to the dashboard
+  const cancel = useCallback(() => {
+    abortRef.current?.abort()
+    setBusy(false)
+    if (inputRef.current) inputRef.current.value = ''
+    onNavigate('dashboard')
+  }, [onNavigate])
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault()
@@ -58,6 +80,7 @@ export default function Upload({ onNavigate, onJobCreated }: Props) {
           <p>Single-band SAR backscatter (e.g. Sentinel-1 VV) as GeoTIFF, PNG or JPEG. Scenes are resized to 256 × 256. Max 50 MB per file.</p>
         </div>
         <div className="ph-aside">
+          {busy && <button className="btn" onClick={cancel}>Cancel</button>}
           <button className="btn primary" onClick={openPicker} disabled={busy}>
             {busy ? 'Uploading…' : 'Translate →'}
           </button>
@@ -70,7 +93,7 @@ export default function Upload({ onNavigate, onJobCreated }: Props) {
           padding: '10px 14px', marginBottom: 16, fontFamily: "'Inter', system-ui, sans-serif",
           fontSize: 12, letterSpacing: '.1em',
         }}>
-          ⚠ {error} — is the backend reachable?
+          ⚠ {error}
         </div>
       )}
 

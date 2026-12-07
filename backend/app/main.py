@@ -1,8 +1,16 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
+from sqlalchemy import text
+
 from .config import get_settings
+from .db import engine, init_db
+from .auth import router as auth_router, current_user, UserOut
+from .admin import router as admin_router
+from fastapi import Depends
+from typing import Optional
 from .inference import model_info
 from .jobs import store, model_metrics
 from .schemas import (
@@ -11,15 +19,25 @@ from .schemas import (
 )
 
 settings = get_settings()
-app = FastAPI(title="ClearSAR API", version="1.0.0")
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    init_db()
+    yield
 
+
+app = FastAPI(title="ClearSAR API", version="2.0.0", lifespan=lifespan)
+
+_any_origin = settings.cors_origin_list == ["*"]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
-    allow_credentials=True,
+    allow_credentials=not _any_origin,   # bearer tokens, no cookies; "*" cannot carry credentials
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(auth_router)
+app.include_router(admin_router)
 
 ALLOWED = {".tif", ".tiff", ".png", ".jpg", ".jpeg"}
 MAX_BYTES = 50 * 1024 * 1024  # 50 MB, matches the upload-page spec
@@ -27,7 +45,13 @@ MAX_BYTES = 50 * 1024 * 1024  # 50 MB, matches the upload-page spec
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "mode": settings.inference_mode, "model": f"{settings.hf_model_repo}/{settings.model_dir}",
+    try:
+        with engine.connect() as c:
+            c.execute(text("SELECT 1"))
+        db = engine.dialect.name
+    except Exception as e:  # noqa: BLE001
+        db = f"error: {e.__class__.__name__}"
+    return {"status": "ok", "database": db, "mode": settings.inference_mode, "model": f"{settings.hf_model_repo}/{settings.model_dir}",
             "describe_mode": settings.resolved_describe_mode,
             "vlm": settings.vlm_model_id if settings.resolved_describe_mode == "vlm" else None}
 
@@ -38,6 +62,7 @@ async def translate(
     season: str = Form("summer"),
     terrain: str = Form("temperate"),
     purpose: Purpose = Form(Purpose.general),
+    user: Optional[UserOut] = Depends(current_user),
 ):
     name = file.filename or "scene"
     ext = ("." + name.rsplit(".", 1)[-1].lower()) if "." in name else ""
@@ -50,7 +75,7 @@ async def translate(
     if len(raw) > MAX_BYTES:
         raise HTTPException(413, "File exceeds 50 MB limit")
 
-    job = store.create(name, raw, season, terrain, purpose.value)
+    job = store.create(name, raw, season, terrain, purpose.value, user_id=user.id if user else None)
     if job.status == JobStatus.failed:
         raise HTTPException(400, job.error or "Failed to ingest file")
     return JobCreated(job_id=job.job_id, status=job.status)
@@ -64,6 +89,7 @@ def job_state(job_id: str):
     return JobState(
         job_id=job.job_id, status=job.status, stage=job.stage,
         progress=job.progress, filename=job.filename, error=job.error,
+        attempt=job.attempts, max_attempts=settings.translate_max_attempts,
     )
 
 

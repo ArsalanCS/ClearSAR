@@ -111,9 +111,46 @@ CLIP text encoder. On a T4-class GPU a regressor translation is well under a sec
 | GET    | `/api/images/{id}/{sar\|optical}` | PNG bytes |
 | GET    | `/api/scenes`                 | completed scenes (library + reports), with season/terrain and `description_status` |
 
+Admin routes need `Authorization: Bearer <token>` from `/api/auth/login` (role `admin`):
+
+| method | path | SRS | purpose |
+|--------|------|-----|---------|
+| POST   | `/api/auth/login` | FR 3.2.8 | `{email, password}` → `{token, user}` |
+| GET    | `/api/auth/me` | FR 3.2.8 | current user |
+| GET    | `/api/admin/stats` | UC-07 | job counts, success rate, processing/description times, 14-day history, recent failures, GPU/DB/storage status |
+| GET/POST | `/api/admin/datasets` | UC-09 | list / upload a `.zip` of `sar/` + `optical/` pairs (validated in the background) |
+| GET/PATCH/DELETE | `/api/admin/datasets/{id}` | UC-09 | validation report / rename, change split / delete |
+| GET/POST | `/api/admin/evaluations` | UC-08 | list / start `{dataset_id, max_samples}`: runs the model, scores PSNR + SSIM vs the real optical images |
+| GET    | `/api/admin/evaluations/{id}` | UC-08 | run summary + per-scene scores |
+| GET/POST/DELETE | `/api/admin/baselines[/{id}]` | UC-08 | reference models to compare against (e.g. a GAN baseline) |
+
+## Database
+
+SQLAlchemy models in `app/models.py`, created automatically on startup (reference DDL:
+`db/schema.sql`). Tables: `users`, `jobs`, `scene_descriptions`, `datasets`,
+`evaluation_runs`, `baseline_models`.
+
+- **Local default:** SQLite file `storage/clearsar.db`, no setup.
+- **PostgreSQL** (production / AWS RDS): set `DATABASE_URL=postgresql+psycopg://user:pass@host:5432/clearsar`,
+  or run API + Postgres together with `docker compose up --build`.
+- Set `ADMIN_EMAIL` / `ADMIN_PASSWORD` to create the admin account on first start.
+- Jobs left running when the server stops are marked failed on the next start.
+
+## Tests
+
+```bash
+pip install -r requirements.txt pytest httpx
+pytest -q                                   # SQLite
+TEST_DATABASE_URL=postgresql+psycopg://clearsar:clearsar@localhost:5432/clearsar pytest -q
+```
+`tests/test_api.py` covers every SRS use case (UC-01 to UC-09) and the admin login in mock mode.
+
 ## Notes
 
-- Jobs and the loaded model live in process memory → run a **single** uvicorn worker.
+- Jobs, descriptions, users, datasets and evaluations are in the database; the loaded model
+  and the background workers live in process memory, so run a **single** uvicorn worker.
+- Translation is retried up to `TRANSLATE_MAX_ATTEMPTS` times on errors or after
+  `TRANSLATE_TIMEOUT_S` (UC-03).
 - The training data was image pairs (grayscale SAR ↔ RGB optical), so the backend
   accepts `.png/.jpg` as well as `.tif/.tiff`.
 - PDF scene reports are built in the browser (`clearsar-app/src/report.ts`, jsPDF) from

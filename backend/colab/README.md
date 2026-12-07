@@ -26,7 +26,8 @@ for development and live demos; not for an always-on public service.
 ## Cell 1 — install dependencies
 ```python
 !pip install -q fastapi "uvicorn[standard]" python-multipart pydantic nest_asyncio \
-    diffusers "transformers>=4.51" accelerate peft safetensors huggingface_hub pillow numpy scipy
+    diffusers "transformers>=4.51" accelerate peft safetensors huggingface_hub pillow numpy scipy \
+    pydantic-settings sqlalchemy "psycopg[binary]"
 ```
 
 ## Cell 2 — get the server code
@@ -40,6 +41,14 @@ os.chdir("/content/ClearSAR/backend"); sys.path.insert(0, "/content/ClearSAR/bac
 os.environ["MODEL_DIR"] = "regressor_v3_final"               # or "bridge_final"
 os.environ["DESCRIBE_MODE"] = "vlm"                          # vlm | facts | off
 os.environ["VLM_MODEL_ID"] = "Qwen/Qwen2.5-VL-3B-Instruct"   # fits a T4 next to the translation model
+
+# Admin account for the Monitor / Datasets / Evaluation admin pages (created on first start)
+os.environ["ADMIN_EMAIL"] = "admin@clearsar.com"
+os.environ["ADMIN_PASSWORD"] = "change-me"                   # pick your own
+
+# Database: defaults to a SQLite file in /content/clearsar_storage (lost when the Colab
+# session ends). For data that survives sessions, use a hosted PostgreSQL URL, e.g.
+# os.environ["DATABASE_URL"] = "postgresql+psycopg://user:pass@host:5432/clearsar"
 ```
 *Alternative without git:* upload `backend/colab/clearsar_colab.py`, `backend/model/pipeline.py`
 and `backend/model/sar_describe.py` to `/content` with the 📁 Files panel, and in Cell 3 use

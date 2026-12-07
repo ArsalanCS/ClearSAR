@@ -15,6 +15,8 @@ export interface JobState {
   progress: number
   filename: string
   error: string | null
+  attempt?: number        // UC-03: translation retries
+  max_attempts?: number
 }
 
 export interface Metrics { psnr: number | null; ssim: number | null; lpips: number | null }
@@ -122,13 +124,16 @@ export const PURPOSE_LABELS: Record<Purpose, string> = {
 }
 
 export async function uploadScene(file: File, season: Season, terrain: Terrain,
-                                  purpose: Purpose = 'general'): Promise<JobCreated> {
+                                  purpose: Purpose = 'general', signal?: AbortSignal): Promise<JobCreated> {
   const form = new FormData()
   form.append('file', file)
   form.append('season', season)
   form.append('terrain', terrain)
   form.append('purpose', purpose)
-  const res = await fetch(apiUrl('/api/translate'), { method: 'POST', body: form })
+  const t = localStorage.getItem('clearsar.token')
+  const res = await fetch(apiUrl('/api/translate'), {
+    method: 'POST', body: form, signal, headers: t ? { Authorization: `Bearer ${t}` } : {},
+  })
   return jsonOrThrow<JobCreated>(res)
 }
 
@@ -153,4 +158,135 @@ export async function regenerateDescription(jobId: string, purpose: Purpose): Pr
 
 export async function listScenes(): Promise<SceneSummary[]> {
   return jsonOrThrow<SceneSummary[]>(await fetch(apiUrl('/api/scenes')))
+}
+
+// ======================================================================
+// Auth (FR 3.2.8) + admin API (UC-07 monitor, UC-08 evaluate, UC-09 datasets)
+// ======================================================================
+const TOKEN_KEY = 'clearsar.token'
+
+export interface User { id: number; email: string; full_name: string | null; role: 'admin' | 'analyst' }
+
+export const getToken = () => localStorage.getItem(TOKEN_KEY)
+export const clearToken = () => localStorage.removeItem(TOKEN_KEY)
+
+function authHeaders(): Record<string, string> {
+  const t = getToken()
+  return t ? { Authorization: `Bearer ${t}` } : {}
+}
+
+async function authFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const res = await fetch(apiUrl(path), { ...init, headers: { ...authHeaders(), ...(init.headers ?? {}) } })
+  if (res.status === 401) {
+    clearToken()
+    window.dispatchEvent(new Event('clearsar:signed-out'))
+  }
+  return res
+}
+
+const json = (body: unknown): RequestInit => ({
+  headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+})
+
+export async function login(email: string, password: string): Promise<User> {
+  const res = await fetch(apiUrl('/api/auth/login'), { method: 'POST', ...json({ email, password }) })
+  const out = await jsonOrThrow<{ token: string; user: User }>(res)
+  localStorage.setItem(TOKEN_KEY, out.token)
+  return out.user
+}
+
+export async function me(): Promise<User | null> {
+  if (!getToken()) return null
+  const res = await authFetch('/api/auth/me')
+  return res.ok ? (res.json() as Promise<User>) : null
+}
+
+// ---- UC-07 Monitor Performance
+export interface AdminStats {
+  jobs: { total: number; last_24h: number; queued: number; running: number; completed: number
+          failed: number; success_rate: number | null; retried: number }
+  processing_s: { avg: number | null; p50: number | null; p95: number | null; min: number | null; max: number | null }
+  description_s: { avg: number | null; p95: number | null; engines: Record<string, number>; failed: number }
+  daily: { date: string; completed: number; failed: number }[]
+  recent_failures: { job_id: string; filename: string; error: string | null; created_at: string; attempts: number }[]
+  system: {
+    status: string; uptime_s: number; inference_mode: string; describe_mode: string
+    model: string | null; method: string | null; steps: number | null; database: string
+    gpu: { available: boolean; name?: string; memory_used_mb?: number; memory_total_mb?: number; note?: string }
+    process_memory_mb: number | null; cpu_count: number | null; storage_mb: number
+    disk_free_gb: number; disk_total_gb: number; translate_timeout_s: number; max_attempts: number
+  }
+  datasets: number
+  evaluations: number
+  generated_at: string
+}
+
+export const getStats = async () => jsonOrThrow<AdminStats>(await authFetch('/api/admin/stats'))
+
+// ---- UC-09 Manage Dataset
+export type DatasetSplit = 'train' | 'val' | 'test'
+export interface Dataset {
+  id: number; name: string; description: string | null; source: string; split: DatasetSplit
+  status: 'processing' | 'ready' | 'invalid'; num_pairs: number; skipped: number; size_mb: number
+  report: { skipped: string[]; skipped_total: number } | null; error: string | null
+  created_at: string; updated_at: string; sample_pairs?: string[]
+}
+
+export const listDatasets = async () => jsonOrThrow<Dataset[]>(await authFetch('/api/admin/datasets'))
+export const getDataset = async (id: number) => jsonOrThrow<Dataset>(await authFetch(`/api/admin/datasets/${id}`))
+
+export async function uploadDataset(file: File, meta: { name: string; description: string; source: string; split: DatasetSplit },
+                                    onProgress?: (pct: number) => void): Promise<Dataset> {
+  // XHR so the admin sees upload progress on large archives
+  const form = new FormData()
+  form.append('file', file)
+  Object.entries(meta).forEach(([k, v]) => form.append(k, v))
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', apiUrl('/api/admin/datasets'))
+    const t = getToken()
+    if (t) xhr.setRequestHeader('Authorization', `Bearer ${t}`)
+    xhr.upload.onprogress = e => { if (e.lengthComputable) onProgress?.(Math.round(100 * e.loaded / e.total)) }
+    xhr.onload = () => {
+      let body: any = null
+      try { body = JSON.parse(xhr.responseText) } catch { /* ignore */ }
+      if (xhr.status >= 200 && xhr.status < 300) resolve(body as Dataset)
+      else reject(new Error(body?.detail ?? `Upload failed (${xhr.status})`))
+    }
+    xhr.onerror = () => reject(new Error('Network error during upload'))
+    xhr.send(form)
+  })
+}
+
+export const updateDataset = async (id: number, patch: Partial<Pick<Dataset, 'name' | 'description' | 'source' | 'split'>>) =>
+  jsonOrThrow<Dataset>(await authFetch(`/api/admin/datasets/${id}`, { method: 'PATCH', ...json(patch) }))
+
+export async function deleteDataset(id: number): Promise<void> {
+  const res = await authFetch(`/api/admin/datasets/${id}`, { method: 'DELETE' })
+  if (!res.ok) await jsonOrThrow(res)
+}
+
+// ---- UC-08 Evaluate Model
+export interface EvalRun {
+  id: number; dataset_id: number | null; dataset_name: string | null; model_name: string; inference_mode: string
+  status: 'queued' | 'running' | 'completed' | 'failed'; num_samples: number; done_samples: number
+  psnr: number | null; ssim: number | null; psnr_std: number | null; ssim_std: number | null
+  avg_inference_s: number | null; error: string | null; created_at: string; completed_at: string | null
+  elapsed_s: number | null; samples?: { name: string; psnr: number; ssim: number; seconds: number }[]
+}
+export interface Baseline {
+  id: number; name: string; kind: string; psnr: number | null; ssim: number | null
+  lpips: number | null; fid: number | null; notes: string | null; source_url: string | null
+}
+
+export const listEvaluations = async () => jsonOrThrow<EvalRun[]>(await authFetch('/api/admin/evaluations'))
+export const getEvaluation = async (id: number) => jsonOrThrow<EvalRun>(await authFetch(`/api/admin/evaluations/${id}`))
+export const startEvaluation = async (dataset_id: number, max_samples: number) =>
+  jsonOrThrow<EvalRun>(await authFetch('/api/admin/evaluations', { method: 'POST', ...json({ dataset_id, max_samples }) }))
+export const listBaselines = async () => jsonOrThrow<Baseline[]>(await authFetch('/api/admin/baselines'))
+export const addBaseline = async (b: Omit<Baseline, 'id'>) =>
+  jsonOrThrow<Baseline>(await authFetch('/api/admin/baselines', { method: 'POST', ...json(b) }))
+export async function deleteBaseline(id: number): Promise<void> {
+  const res = await authFetch(`/api/admin/baselines/${id}`, { method: 'DELETE' })
+  if (!res.ok) await jsonOrThrow(res)
 }

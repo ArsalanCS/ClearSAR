@@ -91,6 +91,8 @@ class JobState(BaseModel):
     progress: float  # 0..100
     filename: str
     error: Optional[str] = None
+    attempt: int = 0            # UC-03: current translation attempt (retries after failure/timeout)
+    max_attempts: int = 1
 
 
 class JobResult(BaseModel):

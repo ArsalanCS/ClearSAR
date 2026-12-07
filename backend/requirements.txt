@@ -8,6 +8,10 @@ pillow==11.1.0
 numpy==2.2.1
 scipy>=1.14  # SAR statistics for the scene description (model/sar_describe.py)
 
+# --- Database ---
+sqlalchemy==2.0.36
+psycopg[binary]==3.2.3   # PostgreSQL driver (DATABASE_URL=postgresql+psycopg://...)
+
 # --- Local inference mode only (INFERENCE_MODE=local) ---
 # Heavy GPU deps. Install separately when running the model in-process:
 #   pip install -r requirements-local.txt

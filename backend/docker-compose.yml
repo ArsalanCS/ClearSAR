@@ -1,0 +1,30 @@
+# Local stack matching the architecture diagram: Application Server (FastAPI) + Database Server (PostgreSQL).
+#   docker compose up --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: clearsar
+      POSTGRES_PASSWORD: clearsar
+      POSTGRES_DB: clearsar
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clearsar"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://clearsar:clearsar@db:5432/clearsar
+      STORAGE_DIR: /data/storage
+    ports: ["8000:8000"]
+    volumes: [storage:/data/storage]
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  storage:

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
-import { PageId } from './types'
+import { PageId, ADMIN_PAGES } from './types'
+import { User, me, clearToken } from './api'
 import ScanLine from './components/layout/ScanLine'
 import Sidebar from './components/layout/Sidebar'
 import TopBar from './components/layout/TopBar'
@@ -10,6 +11,9 @@ import Results from './pages/Results'
 import Library from './pages/Library'
 import Evaluation from './pages/Evaluation'
 import Docs from './pages/Docs'
+import Login from './pages/Login'
+import Monitor from './pages/Monitor'
+import Datasets from './pages/Datasets'
 
 const KEY_MAP: Record<string, PageId> = {
   g: 'landing',
@@ -26,11 +30,36 @@ export default function App() {
   const [toast, setToast] = useState(false)
   const [jobId, setJobId] = useState<string | null>(null)
   const [query, setQuery] = useState('')
+  const [user, setUser] = useState<User | null>(null)
+  const [authChecked, setAuthChecked] = useState(false)
+  const [afterLogin, setAfterLogin] = useState<PageId | null>(null)
 
   const navigate = useCallback((to: PageId) => {
     setPage(to)
+    window.history.replaceState(null, '', to === 'landing' ? window.location.pathname : `#${to}`)
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [])
+
+  // Restore the session (FR 3.2.8)
+  useEffect(() => {
+    me().then(setUser).catch(() => setUser(null)).finally(() => setAuthChecked(true))
+    const out = () => setUser(null)
+    window.addEventListener('clearsar:signed-out', out)
+    return () => window.removeEventListener('clearsar:signed-out', out)
+  }, [])
+
+  const isAdmin = user?.role === 'admin'
+  // Admin-only pages need a signed-in admin
+  const needsLogin = authChecked && ADMIN_PAGES.includes(page) && !isAdmin
+  useEffect(() => {
+    if (needsLogin) { setAfterLogin(page); setPage('login') }
+  }, [needsLogin, page])
+
+  const signOut = useCallback(() => {
+    clearToken()
+    setUser(null)
+    if (ADMIN_PAGES.includes(page)) navigate('dashboard')
+  }, [page, navigate])
 
   const showToast = useCallback(() => {
     setToast(true)
@@ -58,7 +87,7 @@ export default function App() {
 
       <div className="app-shell">
         <div className={`shell${isLanding ? ' landing-mode' : ''}`}>
-          <Sidebar current={page} onNavigate={navigate} />
+          <Sidebar current={page} onNavigate={navigate} user={user} onSignOut={signOut} />
 
           <main className="main-content">
             {!isLanding && (
@@ -78,8 +107,16 @@ export default function App() {
             {page === 'processing' && <Processing onNavigate={navigate} onComplete={showToast} jobId={jobId} />}
             {page === 'results'    && <Results    onNavigate={navigate} jobId={jobId} />}
             {page === 'dashboard'  && <Library    onNavigate={navigate} onOpenScene={setJobId} query={query} />}
-            {page === 'admin'      && <Evaluation onNavigate={navigate} />}
+            {page === 'admin'      && <Evaluation onNavigate={navigate} isAdmin={isAdmin} />}
             {page === 'docs'       && <Docs       onNavigate={navigate} onOpenScene={setJobId} query={query} />}
+            {page === 'login'      && (
+              <Login
+                reason={afterLogin ? 'This page is for administrators. Sign in to continue.' : null}
+                onSignedIn={u => { setUser(u); navigate(afterLogin ?? 'monitor'); setAfterLogin(null) }}
+              />
+            )}
+            {page === 'monitor'    && isAdmin && <Monitor />}
+            {page === 'datasets'   && isAdmin && <Datasets />}
           </main>
         </div>
       </div>

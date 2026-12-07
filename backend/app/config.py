@@ -45,6 +45,29 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     storage_dir: str = "./storage"
 
+    # Database (app/db.py). Postgres in production, SQLite file for local development.
+    database_url: str = "sqlite:///./storage/clearsar.db"
+    # Seeded once on startup if set (Auth module admin account).
+    admin_email: str = ""
+    admin_password: str = ""
+
+    # Auth tokens (HMAC-signed). Empty = random key persisted in STORAGE_DIR/.secret_key.
+    secret_key: str = ""
+    token_ttl_hours: int = 12
+
+    # UC-03: retry translation on failure / timeout
+    translate_timeout_s: int = 300
+    translate_max_attempts: int = 3
+
+    # UC-08 / UC-09: datasets + evaluation
+    max_dataset_mb: int = 2048
+    max_dataset_pairs: int = 5000
+    eval_default_samples: int = 50
+
+    @property
+    def datasets_dir(self) -> str:
+        return f"{self.storage_dir.rstrip('/')}/datasets"
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]

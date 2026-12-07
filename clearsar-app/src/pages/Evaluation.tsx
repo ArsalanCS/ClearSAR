@@ -1,4 +1,5 @@
 import { PageId } from '../types'
+import EvalRunner from '../components/ui/EvalRunner'
 import {
   HEADLINE, BRIDGE, BY_SEASON, BY_TERRAIN, MODEL_HISTORY, REGRESSOR_LINEAGE, SOTA_REF, Scores,
   MODEL_NAME, MODEL_LABEL, MODEL_SUMMARY, RESULTS_URL, MODEL_URL, TRAIN_STEPS, UNET_PASSES, FIXED_TIMESTEP,
@@ -6,6 +7,7 @@ import {
 
 interface Props {
   onNavigate: (page: PageId) => void
+  isAdmin?: boolean
 }
 
 const sign = (n: number, d: number) => `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(d)}`
@@ -51,7 +53,7 @@ const COMPARE: [keyof Scores, string, boolean, number, string][] = [
   ['fid', 'FID', false, 1, ''],
 ]
 
-export default function Evaluation({ onNavigate }: Props) {
+export default function Evaluation({ onNavigate, isAdmin }: Props) {
   return (
     <section className="page on" id="p-admin">
       <div className="ph">
@@ -185,6 +187,14 @@ export default function Evaluation({ onNavigate }: Props) {
           </p>
         </div>
       </div>
+      {isAdmin ? <EvalRunner /> : (
+        <div className="chart-card signin-hint">
+          <h4>Run your own evaluation</h4>
+          <p className="muted">Administrators can run the model on an uploaded dataset, score PSNR / SSIM against the real
+            optical images and compare it with baseline models such as a GAN.</p>
+          <button className="btn primary" onClick={() => onNavigate('login')}>Admin sign in</button>
+        </div>
+      )}
     </section>
   )
 }

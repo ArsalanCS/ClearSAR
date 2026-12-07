@@ -114,6 +114,11 @@ export default function Processing({ onNavigate, onComplete, jobId }: Props) {
             Stage {Math.max(1, stageIdx + 1)} / 5 · {STAGE_TITLE[currentStage]}
           </div>
         )}
+        {!error && job && (job.attempt ?? 1) > 1 && (
+          <div className="proc-stage" style={{ color: 'var(--warn)' }}>
+            Retrying translation · attempt {job.attempt} of {job.max_attempts}
+          </div>
+        )}
         <div className="proc-file">
           <span>{job?.filename ?? '—'}</span>
         </div>
