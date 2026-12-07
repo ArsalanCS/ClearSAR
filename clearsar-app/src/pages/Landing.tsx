@@ -81,7 +81,7 @@ export default function Landing({ onNavigate }: Props) {
       <section className="cap-strip" id="capability">
         <div className="cap-strip-inner">
           <div className="cs-head">
-            <div className="num">§ 01 / CAPABILITY</div>
+            <div className="num">01 / CAPABILITY</div>
             <h2>All-weather. All-light. Any orbit.</h2>
           </div>
           <div className="cap-cards">
@@ -113,7 +113,7 @@ export default function Landing({ onNavigate }: Props) {
       <section className="cap-strip alt" id="use-cases">
         <div className="cap-strip-inner">
           <div className="cs-head">
-            <div className="num">§ 02 / OPERATIONS</div>
+            <div className="num">02 / OPERATIONS</div>
             <h2>Designed for decisions that can&rsquo;t wait for clear skies.</h2>
           </div>
           <div className="uc-grid">
@@ -145,7 +145,7 @@ export default function Landing({ onNavigate }: Props) {
       <section className="cap-strip" id="pipeline">
         <div className="cap-strip-inner">
           <div className="cs-head">
-            <div className="num">§ 03 / PIPELINE</div>
+            <div className="num">03 / PIPELINE</div>
             <h2>Five stages. One request.</h2>
           </div>
           <div className="pipe">
@@ -187,7 +187,7 @@ export default function Landing({ onNavigate }: Props) {
       <section className="cap-strip alt" id="metrics">
         <div className="cap-strip-inner">
           <div className="cs-head">
-            <div className="num">§ 04 / PERFORMANCE</div>
+            <div className="num">04 / PERFORMANCE</div>
             <h2>Measured against the state of the art.</h2>
           </div>
           <div className="perf-grid">
@@ -222,7 +222,7 @@ export default function Landing({ onNavigate }: Props) {
       <section className="cap-strip" id="team">
         <div className="cap-strip-inner cta-wrap">
           <div className="cta-section">
-            <div className="num">§ 05 / ENGAGE</div>
+            <div className="num">05 / ENGAGE</div>
             <h2>Ready when you need ground truth.</h2>
             <p>
               Upload your first SAR scene and get an optical translation, a scene
